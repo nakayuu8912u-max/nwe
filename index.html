@@ -28,6 +28,7 @@ button.danger{background:#a74444}
 .outfit{background:#f5f7f5;border-radius:12px;padding:12px;margin:10px 0}
 .outfit img{width:100%;height:175px;object-fit:cover;border-radius:9px}
 .record{border-top:1px solid #e5eae6;padding:12px 0}
+.chart{margin:14px 0;padding:12px;background:#f5f7f5;border-radius:12px}.bars{display:flex;align-items:end;gap:8px;height:130px;margin-top:12px;border-bottom:1px solid #cbd6ce}.barItem{flex:1;min-width:0;text-align:center;font-size:11px;color:#718078}.bar{width:100%;max-width:34px;margin:0 auto 5px;background:#4d8768;border-radius:6px 6px 0 0;min-height:3px}.bar.pace{background:#7895b5}.barValue{font-size:11px;color:#26352e;overflow-wrap:anywhere}
 .tag{display:inline-block;background:#e6f0e9;color:#286047;padding:5px 9px;border-radius:20px;font-size:12px}
 footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 </style>
@@ -70,12 +71,15 @@ footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 <div><label>距離（km）</label><input type="number" id="distance" step="0.1" placeholder="例：2.0"></div>
 <div><label>時間（分）</label><input type="number" id="duration" step="0.1" placeholder="例：15"></div>
 </div>
+<div class="grid"><div><label>平均心拍数（任意・bpm）</label><input type="number" id="heartRate" min="30" max="230" placeholder="例：140"></div><div><label>睡眠時間（任意・時間）</label><input type="number" id="sleep" min="0" max="24" step="0.1" placeholder="例：7.5"></div></div>
 <label>走る前の体調</label>
 <select id="before"><option>とても良い</option><option>良い</option><option>普通</option><option>少し疲れている</option><option>疲れている</option></select>
 <label>走っている最中の呼吸</label>
 <select id="breathing"><option>楽に呼吸できた</option><option>少し息が上がった</option><option>かなり息が上がった</option><option>苦しくて走り続けられなかった</option></select>
 <label>走っている最中の疲労感</label>
 <select id="fatigue"><option>余裕があった</option><option>少し疲れた</option><option>かなり疲れた</option><option>とてもきつかった</option></select>
+<label>痛み・違和感</label>
+<select id="pain"><option>なし</option><option>少しある</option><option>はっきりある</option><option>強い痛みがある</option></select>
 <label>走った後の気分</label>
 <select id="mood"><option>とてもすっきり</option><option>すっきり</option><option>普通</option><option>疲れが残った</option></select>
 <label>今日の気づき・体の変化</label>
@@ -95,6 +99,12 @@ footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 <p>最初は5分ほど歩き、足首や股関節を軽く動かして体を温めます。いきなり速く走らないことが大切です。</p>
 <h3>走った後の回復</h3>
 <p>急に止まらず、数分歩いて呼吸を整えます。水分を補給し、汗で濡れた服は早めに着替えましょう。</p>
+</section>
+
+<section>
+<h2>📊 ランニングの変化</h2>
+<p class="small">直近7回の記録を表示します。続けて記録すると変化が見えてきます。</p>
+<div id="charts"></div>
 </section>
 
 <section>
@@ -167,16 +177,27 @@ async function getWeather(){
 function saveRecord(){
  const distance=Number($("distance").value),duration=Number($("duration").value);
  if(!distance||!duration||distance<0||duration<0){alert("距離と時間を入力してください。");return;}
- const r={date:$("date").value,distance,duration,pace:(duration/distance).toFixed(2),before:$("before").value,breathing:$("breathing").value,fatigue:$("fatigue").value,mood:$("mood").value,memo:$("memo").value};
+ const heartRate=$("heartRate").value,sleep=$("sleep").value;
+ const r={date:$("date").value,distance,duration,pace:(duration/distance).toFixed(2),heartRate:heartRate===""?"":Number(heartRate),sleep:sleep===""?"":Number(sleep),before:$("before").value,breathing:$("breathing").value,fatigue:$("fatigue").value,pain:$("pain").value,mood:$("mood").value,memo:$("memo").value};
  records.unshift(r);localStorage.setItem("runningRecords",JSON.stringify(records));showHistory();alert("記録を保存しました！");
 }
 function showHistory(){
- $("history").innerHTML=records.length?records.map(r=>`<div class="record"><b>${r.date}</b><p>${r.distance} km ／ ${r.duration} 分<br>ペース：${r.pace} 分/km</p><p class="small">走る前：${r.before}<br>呼吸：${r.breathing}<br>疲労：${r.fatigue}<br>気分：${r.mood}</p><p>${r.memo||""}</p></div>`).join(""):"まだ記録はありません。";
+ $("history").innerHTML=records.length?records.map(r=>`<div class="record"><b>${r.date}</b><p>${r.distance} km ／ ${r.duration} 分<br>ペース：${r.pace} 分/km</p><p class="small">心拍数：${r.heartRate||"未入力"} bpm<br>睡眠：${r.sleep||"未入力"} 時間<br>走る前：${r.before}<br>呼吸：${r.breathing}<br>疲労：${r.fatigue}<br>痛み：${r.pain||"未入力"}<br>気分：${r.mood}</p><p>${r.memo||""}</p></div>`).join(""):"まだ記録はありません。";
+ renderCharts();
+}
+function renderCharts(){
+ const recent=records.slice(0,7).reverse();
+ if(!recent.length){$("charts").innerHTML="<p class=\"small\">記録を保存するとグラフが表示されます。</p>";return;}
+ const makeChart=(title,key,barClass,suffix)=>{
+ const vals=recent.map(r=>Number(r[key])||0);const max=Math.max(...vals,1);
+ return `<div class=\"chart\"><b>${title}</b><div class=\"bars\">${recent.map(r=>{const v=Number(r[key])||0;const h=v?Math.max(5,v/max*100):3;return `<div class=\"barItem\"><div class=\"barValue\">${v?v+suffix:"-"}</div><div class=\"bar ${barClass}\" style=\"height:${h}px\"></div>${r.date.slice(5)}</div>`;}).join("")}</div></div>`;
+ };
+ $("charts").innerHTML=makeChart("走行距離","distance",""," km")+makeChart("ペース（分/km）","pace","pace","");
 }
 function exportCSV(){
  if(!records.length){alert("記録がありません。");return;}
- const keys=["date","distance","duration","pace","before","breathing","fatigue","mood","memo"];
- const rows=[["日付","距離km","時間分","ペース分/km","走る前","呼吸","疲労","気分","メモ"],...records.map(r=>keys.map(k=>r[k]??""))];
+ const keys=["date","distance","duration","pace","heartRate","sleep","before","breathing","fatigue","pain","mood","memo"];
+ const rows=[["日付","距離km","時間分","ペース分/km","心拍数bpm","睡眠時間","走る前","呼吸","疲労","痛み","気分","メモ"],...records.map(r=>keys.map(k=>r[k]??""))];
  const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="ランニング記録.csv";a.click();URL.revokeObjectURL(a.href);
 }
