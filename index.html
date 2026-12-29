@@ -44,6 +44,7 @@ footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 <h2>🌤 今日のランニング環境</h2>
 <div class="weather">
 <div class="small">茨城県日立市・朝5時30分ごろの予報</div>
+<div class="small">体感温度は風や湿度などを考慮した目安です。服装選びでは体感温度も参考にします。</div>
 <div class="big" id="temperature">取得中…</div>
 <div id="weatherText">天気情報を確認しています</div>
 <p id="weatherAdvice">気温に合わせた服装を準備しましょう。</p>
@@ -180,7 +181,7 @@ function outfit(t){
 async function getWeather(){
  $("temperature").textContent="取得中…";
  try{
- const url="https://api.open-meteo.com/v1/forecast?latitude=36.5944&longitude=140.6594&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code&timezone=Asia%2FTokyo&forecast_days=2";
+ const url="https://api.open-meteo.com/v1/forecast?latitude=36.5944&longitude=140.6594&hourly=temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,weather_code&timezone=Asia%2FTokyo&forecast_days=2";
  const r=await fetch(url);const d=await r.json();
  const times=d.hourly.time;
  const target=new Date();target.setHours(5,0,0,0);
@@ -189,14 +190,15 @@ async function getWeather(){
  let i=times.findIndex(x=>x.slice(0,13)===key);
  if(i<0)i=5;
  const t=d.hourly.temperature_2m[i];
+ const feels=d.hourly.apparent_temperature[i];
  const wind=d.hourly.wind_speed_10m[i];
  const rain=d.hourly.precipitation_probability[i];
  const code=d.hourly.weather_code[i];
- $("temperature").textContent=t+"℃";
+ $("temperature").textContent="気温 "+t+"℃ ／ 体感 "+feels+"℃";
  const weather=code===0?"晴れ":code<3?"くもり":code<50?"霧":code<70?"雨":code<80?"雪":"雨・雪の可能性";
  $("weatherText").textContent=weather+" ／ 降水確率 "+rain+"% ／ 風速 "+wind+" km/h";
  $("weatherAdvice").textContent=wind>20?"風が強めです。風を通しにくい上着を用意しましょう。":rain>=40?"雨の可能性があります。路面に注意し、無理な外出は避けましょう。":"気温を目安に服装を選びましょう。";
- outfit(t);
+ outfit(feels);
  }catch(e){
  $("temperature").textContent="取得できません";
  $("weatherText").textContent="通信環境を確認してください。";
