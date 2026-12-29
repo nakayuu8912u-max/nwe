@@ -3,90 +3,189 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>朝5:30 はじめてのランニング</title>
+<title>朝ランニングノート</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:sans-serif;background:#f5f7f2;color:#203129;line-height:1.8}
-header{background:linear-gradient(135deg,#123b2c,#397653);color:white;text-align:center;padding:65px 20px}
-h1{font-size:36px}
-header p{font-size:17px}
-main{max-width:850px;margin:auto;padding:20px}
-section{background:white;border-radius:16px;padding:22px;margin:20px 0;box-shadow:0 4px 15px #0001}
-h2{color:#17613e}
-.time{font-size:35px;font-weight:bold;color:#17613e}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.day{background:#e8f1e9;padding:12px;border-radius:12px}
-.tip{background:#e8f1e9;padding:16px;border-radius:12px}
-footer{text-align:center;padding:25px;color:#607267}
+body{margin:0;background:#f3f6f3;color:#26352e;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+header{background:#244b3b;color:white;padding:28px 20px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#dce9df;font-size:14px}
+main{max-width:760px;margin:auto;padding:16px}
+section{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0000000a}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:16px;margin:15px 0 8px}
+p{line-height:1.7}
+.small{font-size:13px;color:#718078}
+.weather{background:#e8f2eb;border-radius:12px;padding:16px}
+.big{font-size:34px;font-weight:bold}
+label{display:block;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5ded7;border-radius:9px;font-size:16px;background:white}
+textarea{min-height:65px}
+button{border:0;border-radius:10px;padding:12px 16px;background:#286047;color:white;font-size:15px;font-weight:bold;margin-top:12px}
+button.secondary{background:#e7eee9;color:#28513d}
+button.danger{background:#a74444}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.outfit{background:#f5f7f5;border-radius:12px;padding:12px;margin:10px 0}
+.outfit img{width:100%;height:175px;object-fit:cover;border-radius:9px}
+.record{border-top:1px solid #e5eae6;padding:12px 0}
+.tag{display:inline-block;background:#e6f0e9;color:#286047;padding:5px 9px;border-radius:20px;font-size:12px}
+footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 </style>
 </head>
 <body>
 <header>
-<p>GOOD MORNING · 5:30 AM</p>
-<h1>朝5:30、走り出そう。</h1>
-<p>初心者のための早朝ランニングガイド</p>
-<p>健康維持・体力向上を目指して、自分のペースで！</p>
+<h1>🌅 朝ランニングノート</h1>
+<p>走る・記録する・自分の状態を知る。</p>
 </header>
 <main>
+
 <section>
-<h2>🏃 最初の目標</h2>
-<div class="time">15〜20分</div>
-<p>最初は歩く時間が多くても大丈夫。無理せず、外に出る習慣を作ろう！</p>
-</section>
-<section>
-<h2>💡 今日のランニング情報</h2>
-<div class="tip">
-<h3 id="tipTitle">読み込み中...</h3>
-<p id="tipText"></p>
+<h2>🌤 今日のランニング環境</h2>
+<div class="weather">
+<div class="small">茨城県日立市・朝5時30分ごろの予報</div>
+<div class="big" id="temperature">取得中…</div>
+<div id="weatherText">天気情報を確認しています</div>
+<p id="weatherAdvice">気温に合わせた服装を準備しましょう。</p>
 </div>
+<button class="secondary" onclick="getWeather()">天気を再取得</button>
+<p class="small">※天気情報は予報です。実際の天候や体感温度も確認してください。</p>
 </section>
+
 <section>
-<h2>📅 1週間の初心者プラン</h2>
-<div class="days">
-<div class="day"><b>月曜日</b><p>早歩き15分</p></div>
-<div class="day"><b>火曜日</b><p>1分走る＋2分歩く×5回</p></div>
-<div class="day"><b>水曜日</b><p>休息</p></div>
-<div class="day"><b>木曜日</b><p>早歩き20分</p></div>
-<div class="day"><b>金曜日</b><p>1分走る＋2分歩く×5回</p></div>
-<div class="day"><b>土曜日</b><p>散歩15分</p></div>
-<div class="day"><b>日曜日</b><p>休息</p></div>
-</div>
-</section>
-<section>
-<h2>🌅 朝5:30のルーティン</h2>
+<h2>👕 気温に合わせた服装</h2>
+<div id="clothes"></div>
+<h3>服装選びのポイント</h3>
 <ul>
-<li>5:30 起床・水分補給</li>
-<li>5:35 着替え・準備</li>
-<li>5:40 軽いウォーミングアップ</li>
-<li>5:45 ランニング・ウォーキング</li>
-<li>終了後 クールダウン・朝食</li>
+<li>走り始めは少し肌寒いくらいを目安にする。</li>
+<li>寒い日は手袋や耳を覆うものを追加する。</li>
+<li>風が強い日は風を通しにくい上着を使う。</li>
+<li>汗をかいた後に冷えないよう、着替えを準備する。</li>
 </ul>
 </section>
+
 <section>
-<h2>✅ 安全に走るために</h2>
-<ul>
-<li>暗い時間はライトや反射材を使おう。</li>
-<li>会話できるくらいのゆっくりしたペースで。</li>
-<li>痛みやめまいがあればすぐに中止。</li>
-<li>体調が悪い日は休んでOK！</li>
-</ul>
+<h2>📝 今日のランニング記録</h2>
+<label>日付</label><input type="date" id="date">
+<div class="grid">
+<div><label>距離（km）</label><input type="number" id="distance" step="0.1" placeholder="例：2.0"></div>
+<div><label>時間（分）</label><input type="number" id="duration" step="0.1" placeholder="例：15"></div>
+</div>
+<label>走る前の体調</label>
+<select id="before"><option>とても良い</option><option>良い</option><option>普通</option><option>少し疲れている</option><option>疲れている</option></select>
+<label>走っている最中の呼吸</label>
+<select id="breathing"><option>楽に呼吸できた</option><option>少し息が上がった</option><option>かなり息が上がった</option><option>苦しくて走り続けられなかった</option></select>
+<label>走っている最中の疲労感</label>
+<select id="fatigue"><option>余裕があった</option><option>少し疲れた</option><option>かなり疲れた</option><option>とてもきつかった</option></select>
+<label>走った後の気分</label>
+<select id="mood"><option>とてもすっきり</option><option>すっきり</option><option>普通</option><option>疲れが残った</option></select>
+<label>今日の気づき・体の変化</label>
+<textarea id="memo" placeholder="例：最初は息が苦しかったが、後半は楽になった"></textarea>
+<button onclick="saveRecord()">今日の記録を保存</button>
+<p class="small">記録はこの端末のブラウザに保存されます。</p>
 </section>
+
+<section>
+<h2>📚 今日のランニング知識</h2>
+<span class="tag">初心者向け</span>
+<h3>呼吸は自然なリズムを大切に</h3>
+<p>走るときは呼吸を無理にコントロールせず、自分が苦しくないリズムを探しましょう。息が上がりすぎる場合は、速度を落とすか歩いて休みます。</p>
+<h3>姿勢のポイント</h3>
+<p>背筋を自然に伸ばし、目線は少し前へ。肩の力を抜き、腕は軽く振ります。無理に大股で走らず、小さめの歩幅から始めましょう。</p>
+<h3>走る前の準備</h3>
+<p>最初は5分ほど歩き、足首や股関節を軽く動かして体を温めます。いきなり速く走らないことが大切です。</p>
+<h3>走った後の回復</h3>
+<p>急に止まらず、数分歩いて呼吸を整えます。水分を補給し、汗で濡れた服は早めに着替えましょう。</p>
+</section>
+
+<section>
+<h2>📈 過去のランニング記録</h2>
+<div id="history">まだ記録はありません。</div>
+<button class="secondary" onclick="exportCSV()">記録をCSVで書き出す</button>
+<button class="danger" onclick="clearRecords()">すべての記録を削除</button>
+</section>
+
 </main>
-<footer>毎朝少しずつ。昨日より一歩前へ。</footer>
+<footer>朝ランニングノート｜自分のペースで、少しずつ。</footer>
+
 <script>
-const tips = [
-["姿勢のポイント","背筋を軽く伸ばし、目線は少し前へ。肩の力を抜いてリラックスしよう。"],
-["呼吸のポイント","呼吸は自然なリズムで。苦しくなったら歩いて、息を整えよう。"],
-["走るペース","最初は会話ができるくらいのゆっくりした速さで十分だよ。"],
-["準備運動","走る前に5分ほど歩き、足首や肩を軽く動かして体を温めよう。"],
-["水分補給","走る前後に水分をとろう。喉が渇く前から少しずつ補給しよう。"],
-["疲労回復","走った後はゆっくり歩いてクールダウン。睡眠と休息も大切だよ。"],
-["安全に走ろう","暗い朝は明るい服や反射材、ライトを使って周囲に気をつけよう。"]
-];
-const today = new Date();
-const index = Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate()) - new Date(2026,0,1)) / 86400000) % tips.length;
-document.getElementById("tipTitle").textContent = tips[(index+tips.length)%tips.length][0];
-document.getElementById("tipText").textContent = tips[(index+tips.length)%tips.length][1];
+const $=id=>document.getElementById(id);
+$("date").value=new Date().toLocaleDateString("sv-SE");
+let records=JSON.parse(localStorage.getItem("runningRecords")||"[]");
+
+function outfit(t){
+ let title,desc,img;
+ if(t<0){
+ title="真冬の防寒スタイル";
+ desc="保温性のある長袖・防風ジャケット・ロングタイツ・手袋・耳を覆う帽子。";
+ img="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=800";
+ }else if(t<8){
+ title="寒い日の重ね着";
+ desc="長袖のランニングウェアに薄手の防風上着。ロングタイツや手袋もおすすめ。";
+ img="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800";
+ }else if(t<15){
+ title="涼しい日の基本スタイル";
+ desc="長袖シャツとロングタイツ、または半袖に薄手の上着。走り始めの寒さに備えよう。";
+ img="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800";
+ }else if(t<22){
+ title="快適な春・秋スタイル";
+ desc="半袖シャツとショートパンツが基本。肌寒ければ薄手の上着を追加。";
+ img="https://images.unsplash.com/photo-1502904550040-7534597429ae?w=800";
+ }else{
+ title="暑さ対策スタイル";
+ desc="通気性のよい半袖とショートパンツ。帽子を使い、早朝でも水分補給を忘れずに。";
+ img="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800";
+ }
+ $("clothes").innerHTML=`<div class="outfit"><img src="${img}" alt="ランニングの服装イメージ" onerror="this.style.display='none'"><h3>${title}</h3><p>${desc}</p><p class="small">写真は服装のイメージです。気温・風・雨に合わせて調整してください。</p></div>`;
+}
+async function getWeather(){
+ $("temperature").textContent="取得中…";
+ try{
+ const url="https://api.open-meteo.com/v1/forecast?latitude=36.5944&longitude=140.6594&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code&timezone=Asia%2FTokyo&forecast_days=2";
+ const r=await fetch(url);const d=await r.json();
+ const times=d.hourly.time;
+ const target=new Date();target.setHours(5,0,0,0);
+ if(new Date().getHours()>5)target.setDate(target.getDate()+1);
+ const key=target.toISOString().slice(0,13);
+ let i=times.findIndex(x=>x.slice(0,13)===key);
+ if(i<0)i=5;
+ const t=d.hourly.temperature_2m[i];
+ const wind=d.hourly.wind_speed_10m[i];
+ const rain=d.hourly.precipitation_probability[i];
+ const code=d.hourly.weather_code[i];
+ $("temperature").textContent=t+"℃";
+ const weather=code===0?"晴れ":code<3?"くもり":code<50?"霧":code<70?"雨":code<80?"雪":"雨・雪の可能性";
+ $("weatherText").textContent=weather+" ／ 降水確率 "+rain+"% ／ 風速 "+wind+" km/h";
+ $("weatherAdvice").textContent=wind>20?"風が強めです。風を通しにくい上着を用意しましょう。":rain>=40?"雨の可能性があります。路面に注意し、無理な外出は避けましょう。":"気温を目安に服装を選びましょう。";
+ outfit(t);
+ }catch(e){
+ $("temperature").textContent="取得できません";
+ $("weatherText").textContent="通信環境を確認してください。";
+ $("weatherAdvice").textContent="気温を天気予報アプリで確認して服装を選びましょう。";
+ $("clothes").innerHTML="<p>気温が分かったら、天気予報を確認して服装を選んでください。</p>";
+ }
+}
+function saveRecord(){
+ const distance=Number($("distance").value),duration=Number($("duration").value);
+ if(!distance||!duration||distance<0||duration<0){alert("距離と時間を入力してください。");return;}
+ const r={date:$("date").value,distance,duration,pace:(duration/distance).toFixed(2),before:$("before").value,breathing:$("breathing").value,fatigue:$("fatigue").value,mood:$("mood").value,memo:$("memo").value};
+ records.unshift(r);localStorage.setItem("runningRecords",JSON.stringify(records));showHistory();alert("記録を保存しました！");
+}
+function showHistory(){
+ $("history").innerHTML=records.length?records.map(r=>`<div class="record"><b>${r.date}</b><p>${r.distance} km ／ ${r.duration} 分<br>ペース：${r.pace} 分/km</p><p class="small">走る前：${r.before}<br>呼吸：${r.breathing}<br>疲労：${r.fatigue}<br>気分：${r.mood}</p><p>${r.memo||""}</p></div>`).join(""):"まだ記録はありません。";
+}
+function exportCSV(){
+ if(!records.length){alert("記録がありません。");return;}
+ const keys=["date","distance","duration","pace","before","breathing","fatigue","mood","memo"];
+ const rows=[["日付","距離km","時間分","ペース分/km","走る前","呼吸","疲労","気分","メモ"],...records.map(r=>keys.map(k=>r[k]??""))];
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="ランニング記録.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function clearRecords(){
+ if(confirm("保存した記録をすべて削除しますか？")){
+ records=[];localStorage.removeItem("runningRecords");showHistory();
+ }
+}
+showHistory();getWeather();
 </script>
 </body>
 </html>
