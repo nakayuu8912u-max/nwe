@@ -121,15 +121,11 @@ footer{text-align:center;color:#829087;font-size:12px;padding:25px}
 
 <section>
 <h2>📚 今日のランニング知識</h2>
-<span class="tag">初心者向け</span>
-<h3>呼吸は自然なリズムを大切に</h3>
-<p>走るときは呼吸を無理にコントロールせず、自分が苦しくないリズムを探しましょう。息が上がりすぎる場合は、速度を落とすか歩いて休みます。</p>
-<h3>姿勢のポイント</h3>
-<p>背筋を自然に伸ばし、目線は少し前へ。肩の力を抜き、腕は軽く振ります。無理に大股で走らず、小さめの歩幅から始めましょう。</p>
-<h3>走る前の準備</h3>
-<p>最初は5分ほど歩き、足首や股関節を軽く動かして体を温めます。いきなり速く走らないことが大切です。</p>
-<h3>走った後の回復</h3>
-<p>急に止まらず、数分歩いて呼吸を整えます。水分を補給し、汗で濡れた服は早めに着替えましょう。</p>
+<span class="tag" id="tipCategory">初心者向け</span>
+<h3 id="tipTitle">今日のポイントを読み込み中…</h3>
+<p id="tipBody"></p>
+<ul id="tipPoints"></ul>
+<p class="small" id="tipDate"></p>
 </section>
 
 <section>
@@ -153,6 +149,30 @@ const $=id=>document.getElementById(id);
 $("date").value=new Date().toLocaleDateString("sv-SE");
 let records=JSON.parse(localStorage.getItem("runningRecords")||"[]");
 
+const dailyTips = [
+{category:"姿勢",title:"目線は少し前へ",body:"走るときは遠くを見て、首や肩に余計な力が入らない自然な姿勢を意識します。",points:["あごを軽く引く","背中を反らしすぎず、上体を自然に起こす","肩の力を抜き、腕を前後に軽く振る"]},
+{category:"呼吸",title:"呼吸を無理に整えすぎない",body:"呼吸のリズムは人それぞれです。苦しくなったらペースを落とし、会話できる程度を目安にしましょう。",points:["息を止めない","苦しいときは歩いて呼吸を整える","鼻と口のどちらかにこだわりすぎない"]},
+{category:"フォーム",title:"歩幅は小さめから",body:"初心者は無理に大股で走らず、自然で軽い足運びを意識すると続けやすくなります。",points:["足音を大きくしすぎない","体の真下に近い位置で着地する意識","速さより楽に続けられることを優先"]},
+{category:"ウォームアップ",title:"走る前は歩いて体を温める",body:"起きてすぐ速く走らず、まず歩いて体を徐々に動かしましょう。",points:["最初の3〜5分はゆっくり歩く","足首や股関節を軽く動かす","寒い日は歩く時間を少し長めにする"]},
+{category:"クールダウン",title:"走った後は急に止まらない",body:"走り終わったら数分歩き、呼吸と心拍が落ち着くのを待ちましょう。",points:["ゆっくり歩いて呼吸を整える","痛みのない範囲で軽く伸ばす","汗で濡れた服は早めに着替える"]},
+{category:"安全",title:"暗い朝は見つけてもらう工夫を",body:"早朝は車や自転車から見えにくくなることがあります。安全を最優先に準備しましょう。",points:["反射材や明るい色の服を使う","必要に応じてライトを携帯する","車道を避け、周囲の音にも注意する"]},
+{category:"水分補給",title:"水分は体調に合わせて",body:"起床後や運動後に水分を補給しましょう。短い運動でも、のどの渇きや体調に気を配ります。",points:["起きたら少しずつ水を飲む","一度に大量に飲まない","暑い日や汗を多くかいた日は特に注意"]},
+{category:"休息",title:"休むこともトレーニング",body:"疲労が強い日は無理をせず、休息や軽い散歩に切り替えることも大切です。",points:["睡眠不足や体調不良の日は休む","痛みがある場合は走らない","続けるために休息日を確保する"]},
+{category:"ペース",title:"最初から速く走らない",body:"初心者は息が上がりすぎないペースで、歩く時間を交えながら少しずつ慣れていきましょう。",points:["会話できるくらいの強度を目安にする","苦しくなったら歩く","距離や時間を急に増やさない"]},
+{category:"ストレッチ",title:"ストレッチは痛くない範囲で",body:"体を伸ばすときは反動をつけず、気持ちよい範囲にとどめます。",points:["呼吸を止めない","強い痛みが出るまで伸ばさない","左右のバランスを意識する"]}
+];
+function showDailyTip(){
+ const now = new Date();
+ const start = new Date(now.getFullYear(),0,0);
+ const day = Math.floor((now - start)/86400000);
+ const tip = dailyTips[(day-1)%dailyTips.length];
+ $("tipCategory").textContent = tip.category;
+ $("tipTitle").textContent = tip.title;
+ $("tipBody").textContent = tip.body;
+ $("tipPoints").innerHTML = tip.points.map(p=>"<li>"+p+"</li>").join("");
+ $("tipDate").textContent = now.toLocaleDateString("ja-JP")+" のアドバイス";
+}
+showDailyTip();
 function outfit(t){
  let title,desc,img;
  if(t<0){
